@@ -7,17 +7,17 @@ local CoreGui = game:GetService("CoreGui")
 local LocalPlayer = Players.LocalPlayer
 
 local Theme = {
-    Bg = Color3.fromRGB(10, 10, 13),
-    Sidebar = Color3.fromRGB(13, 13, 17),
-    Card = Color3.fromRGB(14, 14, 19),
-    Row = Color3.fromRGB(20, 20, 26),
-    Red = Color3.fromRGB(230, 12, 34),
-    RedBright = Color3.fromRGB(255, 28, 52),
-    RedDark = Color3.fromRGB(115, 4, 18),
-    Border = Color3.fromRGB(155, 10, 26),
-    Text = Color3.fromRGB(248, 248, 250),
-    Muted = Color3.fromRGB(175, 175, 185),
-    TrackOff = Color3.fromRGB(24, 24, 30),
+    Bg = Color3.fromRGB(6, 6, 8),
+    Card = Color3.fromRGB(10, 10, 13),
+    Row = Color3.fromRGB(16, 16, 21),
+    Red = Color3.fromRGB(228, 8, 28),
+    RedBright = Color3.fromRGB(255, 20, 42),
+    RedDark = Color3.fromRGB(120, 4, 16),
+    Border = Color3.fromRGB(165, 8, 24),
+    BorderDim = Color3.fromRGB(125, 8, 20),
+    Text = Color3.fromRGB(255, 255, 255),
+    Muted = Color3.fromRGB(205, 205, 212),
+    TrackOff = Color3.fromRGB(12, 12, 16),
 }
 
 local function create(cls, props, parent)
@@ -45,7 +45,7 @@ local function stroke(parent, color, thickness, transparency)
 end
 
 local function tween(obj, dur, goal)
-    local t = TweenService:Create(obj, TweenInfo.new(dur or 0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), goal)
+    local t = TweenService:Create(obj, TweenInfo.new(dur or 0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), goal)
     t:Play()
     return t
 end
@@ -83,6 +83,43 @@ local function makeDraggable(handle, target)
     end)
 end
 
+local function addWaveAccent(parent, z)
+    local w1 = create("Frame", {
+        Size = UDim2.fromOffset(220, 72),
+        Position = UDim2.new(1, -165, 0, -24),
+        BackgroundColor3 = Theme.RedBright,
+        BackgroundTransparency = 0.25,
+        Rotation = -16,
+        ZIndex = z or 1,
+    }, parent)
+    corner(w1, 36)
+    create("UIGradient", {
+        Color = ColorSequence.new(Theme.RedBright, Theme.RedDark),
+        Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 0.85),
+            NumberSequenceKeypoint.new(0.45, 0.2),
+            NumberSequenceKeypoint.new(1, 0),
+        }),
+    }, w1)
+
+    local w2 = create("Frame", {
+        Size = UDim2.fromOffset(170, 56),
+        Position = UDim2.new(1, -110, 1, -28),
+        BackgroundColor3 = Theme.Red,
+        BackgroundTransparency = 0.35,
+        Rotation = -12,
+        ZIndex = z or 1,
+    }, parent)
+    corner(w2, 28)
+    create("UIGradient", {
+        Color = ColorSequence.new(Theme.Red, Theme.Bg),
+        Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 0.9),
+            NumberSequenceKeypoint.new(1, 0.15),
+        }),
+    }, w2)
+end
+
 local BoneUI = {}
 
 function BoneUI:CreateWindow(opts)
@@ -97,7 +134,7 @@ function BoneUI:CreateWindow(opts)
         ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
     }, guiParent)
 
-    local winW, winH = opts.Width or 740, opts.Height or 430
+    local winW, winH = opts.Width or 760, opts.Height or 440
     local main = create("Frame", {
         Name = "Main",
         Size = UDim2.fromOffset(winW, winH),
@@ -105,91 +142,100 @@ function BoneUI:CreateWindow(opts)
         BackgroundColor3 = Theme.Bg,
         ClipsDescendants = true,
     }, sg)
-    corner(main, 12)
-    stroke(main, Theme.Red, 1.5, 0)
+    corner(main, 14)
+    stroke(main, Theme.RedBright, 1.8, 0)
 
-    -- Subtle red accent glow top-right & bottom-left
-    local topGlow = create("Frame", {
-        Size = UDim2.fromOffset(320, 120),
-        Position = UDim2.new(1, -240, 0, -40),
-        BackgroundColor3 = Theme.Red,
-        BackgroundTransparency = 0.82,
-        Rotation = -18,
+    -- Subtle red background waves matching the header glow
+    local bgGlow = create("Frame", {
+        Size = UDim2.new(1, 0, 0, 95),
+        BackgroundColor3 = Theme.RedDark,
+        BackgroundTransparency = 0.85,
         ZIndex = 0,
     }, main)
-    corner(topGlow, 60)
+    create("UIGradient", {
+        Rotation = 90,
+        Transparency = NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 0.25),
+            NumberSequenceKeypoint.new(1, 1),
+        }),
+    }, bgGlow)
+    addWaveAccent(bgGlow, 0)
 
     -- Top Header
     local header = create("Frame", {
-        Size = UDim2.new(1, 0, 0, 46),
+        Size = UDim2.new(1, 0, 0, 52),
         BackgroundTransparency = 1,
         ZIndex = 2,
     }, main)
     makeDraggable(header, main)
 
     local logoWrap = create("Frame", {
-        Size = UDim2.new(0, 220, 1, 0),
-        Position = UDim2.fromOffset(18, 0),
+        Size = UDim2.new(0, 260, 1, 0),
+        Position = UDim2.fromOffset(22, 0),
         BackgroundTransparency = 1,
         ZIndex = 2,
     }, header)
     create("UIListLayout", {
         FillDirection = Enum.FillDirection.Horizontal,
         VerticalAlignment = Enum.VerticalAlignment.Center,
-        Padding = UDim.new(0, 6),
+        Padding = UDim.new(0, 7),
     }, logoWrap)
-    create("TextLabel", {
+
+    local logo1 = create("TextLabel", {
         AutomaticSize = Enum.AutomaticSize.X,
-        Size = UDim2.fromOffset(0, 30),
+        Size = UDim2.fromOffset(0, 36),
         BackgroundTransparency = 1,
         Text = opts.Title or "Bone",
         TextColor3 = Theme.Text,
-        Font = Enum.Font.GothamBlack,
-        TextSize = 24,
+        Font = Enum.Font.FredokaOne,
+        TextSize = 31,
         ZIndex = 2,
     }, logoWrap)
-    create("TextLabel", {
+    stroke(logo1, Color3.new(0, 0, 0), 1.5, 0.2)
+
+    local logo2 = create("TextLabel", {
         AutomaticSize = Enum.AutomaticSize.X,
-        Size = UDim2.fromOffset(0, 30),
+        Size = UDim2.fromOffset(0, 36),
         BackgroundTransparency = 1,
         Text = opts.AccentTitle or "Hub",
         TextColor3 = Theme.RedBright,
-        Font = Enum.Font.GothamBlack,
-        TextSize = 24,
+        Font = Enum.Font.FredokaOne,
+        TextSize = 31,
         ZIndex = 2,
     }, logoWrap)
+    stroke(logo2, Color3.new(0, 0, 0), 1.5, 0.2)
 
     local function headerBtn(txt, offsetX, cb)
         local b = create("TextButton", {
-            Size = UDim2.fromOffset(26, 26),
-            Position = UDim2.new(1, offsetX, 0.5, -13),
+            Size = UDim2.fromOffset(28, 28),
+            Position = UDim2.new(1, offsetX, 0.5, -14),
             BackgroundColor3 = Theme.Row,
             Text = txt,
             TextColor3 = Theme.Text,
             Font = Enum.Font.GothamBold,
-            TextSize = 15,
+            TextSize = 16,
             AutoButtonColor = false,
             ZIndex = 3,
         }, header)
         corner(b, 6)
-        stroke(b, Color3.fromRGB(60, 60, 70), 1, 0.3)
+        stroke(b, Color3.fromRGB(95, 95, 108), 1, 0.25)
         b.MouseButton1Click:Connect(cb)
         return b
     end
 
     local minimized = false
-    headerBtn("-", -68, function()
+    headerBtn("—", -72, function()
         minimized = not minimized
-        tween(main, 0.18, { Size = UDim2.fromOffset(winW, minimized and 46 or winH) })
+        tween(main, 0.16, { Size = UDim2.fromOffset(winW, minimized and 52 or winH) })
     end)
-    headerBtn("×", -36, function()
+    headerBtn("×", -38, function()
         sg:Destroy()
     end)
 
     -- Left Sidebar
     local sidebar = create("ScrollingFrame", {
-        Size = UDim2.new(0, 146, 1, -56),
-        Position = UDim2.fromOffset(10, 50),
+        Size = UDim2.new(0, 148, 1, -64),
+        Position = UDim2.fromOffset(12, 54),
         BackgroundTransparency = 1,
         ScrollBarThickness = 0,
         CanvasSize = UDim2.fromScale(0, 0),
@@ -200,8 +246,8 @@ function BoneUI:CreateWindow(opts)
 
     -- Right Content Area
     local pages = create("Frame", {
-        Size = UDim2.new(1, -172, 1, -58),
-        Position = UDim2.fromOffset(162, 50),
+        Size = UDim2.new(1, -178, 1, -64),
+        Position = UDim2.fromOffset(166, 54),
         BackgroundTransparency = 1,
         ZIndex = 2,
     }, main)
@@ -217,16 +263,18 @@ function BoneUI:CreateWindow(opts)
         tabOpts = type(tabOpts) == "string" and { Title = tabOpts } or (tabOpts or {})
         local title = tabOpts.Title or "Tab"
         local icon = tabOpts.Icon or "•"
+        local iconColor = tabOpts.IconColor or Theme.Text
 
         local tabBtn = create("TextButton", {
             Size = UDim2.new(1, -4, 0, 32),
-            BackgroundColor3 = Theme.Red,
+            BackgroundColor3 = Theme.RedBright,
             BackgroundTransparency = 1,
             Text = "",
             AutoButtonColor = false,
             ZIndex = 2,
         }, sidebar)
         corner(tabBtn, 7)
+        local tabStroke = stroke(tabBtn, Theme.RedBright, 1, 1)
 
         local tabGrad = create("UIGradient", {
             Color = ColorSequence.new(Theme.RedBright, Theme.RedDark),
@@ -235,21 +283,21 @@ function BoneUI:CreateWindow(opts)
 
         local iconLbl = create("TextLabel", {
             Size = UDim2.fromOffset(22, 22),
-            Position = UDim2.fromOffset(8, 5),
+            Position = UDim2.fromOffset(10, 5),
             BackgroundTransparency = 1,
             Text = icon,
-            TextColor3 = Theme.Muted,
+            TextColor3 = iconColor,
             Font = Enum.Font.GothamBold,
-            TextSize = 14,
+            TextSize = 15,
             ZIndex = 3,
         }, tabBtn)
 
         local titleLbl = create("TextLabel", {
-            Size = UDim2.new(1, -36, 1, 0),
-            Position = UDim2.fromOffset(34, 0),
+            Size = UDim2.new(1, -40, 1, 0),
+            Position = UDim2.fromOffset(38, 0),
             BackgroundTransparency = 1,
             Text = title,
-            TextColor3 = Theme.Muted,
+            TextColor3 = Theme.Text,
             TextXAlignment = Enum.TextXAlignment.Left,
             Font = Enum.Font.GothamSemibold,
             TextSize = 13,
@@ -292,21 +340,19 @@ function BoneUI:CreateWindow(opts)
         }, colsWrap)
         create("UIListLayout", { Padding = UDim.new(0, 10) }, rightCol)
 
-        local tab = { Page = page, Left = leftCol, Right = rightCol, Btn = tabBtn, Grad = tabGrad, Icon = iconLbl, Label = titleLbl }
+        local tab = { Page = page, Left = leftCol, Right = rightCol, Btn = tabBtn, Grad = tabGrad, Stroke = tabStroke }
 
         local function selectThis()
             for _, t in ipairs(win.Tabs) do
                 t.Page.Visible = false
                 t.Grad.Enabled = false
-                tween(t.Btn, 0.14, { BackgroundTransparency = 1 })
-                t.Icon.TextColor3 = Theme.Muted
-                t.Label.TextColor3 = Theme.Muted
+                t.Stroke.Transparency = 1
+                tween(t.Btn, 0.12, { BackgroundTransparency = 1 })
             end
             page.Visible = true
             tabGrad.Enabled = true
-            tween(tabBtn, 0.14, { BackgroundTransparency = 0 })
-            iconLbl.TextColor3 = Theme.Text
-            titleLbl.TextColor3 = Theme.Text
+            tabStroke.Transparency = 0.2
+            tween(tabBtn, 0.12, { BackgroundTransparency = 0 })
             win.ActiveTab = tab
         end
 
@@ -325,24 +371,15 @@ function BoneUI:CreateWindow(opts)
                 LayoutOrder = 1,
                 ZIndex = 2,
             }, page)
-            corner(banner, 9)
-            stroke(banner, Theme.Border, 1, 0.25)
-
-            local accent = create("Frame", {
-                Size = UDim2.fromOffset(160, 90),
-                Position = UDim2.new(1, -110, 0, -15),
-                BackgroundColor3 = Theme.Red,
-                BackgroundTransparency = 0.2,
-                Rotation = -22,
-                ZIndex = 2,
-            }, banner)
-            corner(accent, 45)
+            corner(banner, 10)
+            stroke(banner, Theme.BorderDim, 1.2, 0.15)
+            addWaveAccent(banner, 2)
 
             local titleRow = create("Frame", {
-                Size = UDim2.new(1, -24, 0, 24),
-                Position = UDim2.fromOffset(14, 10),
+                Size = UDim2.new(1, -28, 0, 24),
+                Position = UDim2.fromOffset(16, 10),
                 BackgroundTransparency = 1,
-                ZIndex = 3,
+                ZIndex = 4,
             }, banner)
             create("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6) }, titleRow)
             create("TextLabel", {
@@ -352,8 +389,8 @@ function BoneUI:CreateWindow(opts)
                 Text = bOpts.Prefix or "Bem-vindo ao",
                 TextColor3 = Theme.Text,
                 Font = Enum.Font.GothamBold,
-                TextSize = 17,
-                ZIndex = 3,
+                TextSize = 18,
+                ZIndex = 4,
             }, titleRow)
             create("TextLabel", {
                 AutomaticSize = Enum.AutomaticSize.X,
@@ -361,21 +398,21 @@ function BoneUI:CreateWindow(opts)
                 BackgroundTransparency = 1,
                 Text = bOpts.Highlight or "BONE HUB!",
                 TextColor3 = Theme.RedBright,
-                Font = Enum.Font.GothamBlack,
-                TextSize = 17,
-                ZIndex = 3,
+                Font = Enum.Font.FredokaOne,
+                TextSize = 19,
+                ZIndex = 4,
             }, titleRow)
 
             create("TextLabel", {
-                Size = UDim2.new(1, -24, 0, 18),
-                Position = UDim2.fromOffset(14, 36),
+                Size = UDim2.new(1, -28, 0, 18),
+                Position = UDim2.fromOffset(16, 36),
                 BackgroundTransparency = 1,
                 Text = bOpts.Subtitle or "Divirta-se com nossos recursos incríveis!",
                 TextColor3 = Theme.Muted,
                 TextXAlignment = Enum.TextXAlignment.Left,
                 Font = Enum.Font.Gotham,
                 TextSize = 12,
-                ZIndex = 3,
+                ZIndex = 4,
             }, banner)
             return banner
         end
@@ -390,40 +427,40 @@ function BoneUI:CreateWindow(opts)
                 BackgroundColor3 = Theme.Card,
                 ZIndex = 2,
             }, col)
-            corner(card, 9)
-            stroke(card, Theme.Border, 1, 0.25)
+            corner(card, 10)
+            stroke(card, Theme.BorderDim, 1.2, 0.15)
             create("UIPadding", {
                 PaddingTop = UDim.new(0, 10),
                 PaddingBottom = UDim.new(0, 10),
                 PaddingLeft = UDim.new(0, 12),
                 PaddingRight = UDim.new(0, 12),
             }, card)
-            create("UIListLayout", { Padding = UDim.new(0, 8) }, card)
+            create("UIListLayout", { Padding = UDim.new(0, 6) }, card)
 
             local head = create("Frame", {
-                Size = UDim2.new(1, 0, 0, 22),
+                Size = UDim2.new(1, 0, 0, 24),
                 BackgroundTransparency = 1,
                 ZIndex = 3,
             }, card)
             create("TextLabel", {
-                Size = UDim2.fromOffset(20, 20),
+                Size = UDim2.fromOffset(22, 22),
                 Position = UDim2.fromOffset(0, 1),
                 BackgroundTransparency = 1,
                 Text = sOpts.Icon or "•",
                 TextColor3 = Theme.RedBright,
                 Font = Enum.Font.GothamBold,
-                TextSize = 15,
+                TextSize = 16,
                 ZIndex = 3,
             }, head)
             create("TextLabel", {
-                Size = UDim2.new(1, -26, 1, 0),
-                Position = UDim2.fromOffset(24, 0),
+                Size = UDim2.new(1, -28, 1, 0),
+                Position = UDim2.fromOffset(28, 0),
                 BackgroundTransparency = 1,
                 Text = sOpts.Title or "Section",
                 TextColor3 = Theme.Text,
                 TextXAlignment = Enum.TextXAlignment.Left,
                 Font = Enum.Font.GothamBold,
-                TextSize = 15,
+                TextSize = 16,
                 ZIndex = 3,
             }, head)
 
@@ -433,46 +470,50 @@ function BoneUI:CreateWindow(opts)
                 tOpts = tOpts or {}
                 local state = tOpts.Default == true
                 local row = create("Frame", {
-                    Size = UDim2.new(1, 0, 0, 26),
-                    BackgroundTransparency = 1,
+                    Size = UDim2.new(1, 0, 0, 30),
+                    BackgroundColor3 = Theme.Row,
+                    BackgroundTransparency = 0.45,
                     ZIndex = 3,
                 }, card)
+                corner(row, 6)
+
                 create("TextLabel", {
-                    Size = UDim2.new(1, -54, 1, 0),
+                    Size = UDim2.new(1, -66, 1, 0),
+                    Position = UDim2.fromOffset(8, 0),
                     BackgroundTransparency = 1,
                     Text = tOpts.Title or "Toggle",
                     TextColor3 = Theme.Text,
                     TextXAlignment = Enum.TextXAlignment.Left,
                     Font = Enum.Font.Gotham,
                     TextSize = 13,
-                    ZIndex = 3,
+                    ZIndex = 4,
                 }, row)
 
                 local track = create("TextButton", {
-                    Size = UDim2.fromOffset(44, 22),
-                    Position = UDim2.new(1, -44, 0.5, -11),
-                    BackgroundColor3 = state and Theme.Red or Theme.TrackOff,
+                    Size = UDim2.fromOffset(46, 22),
+                    Position = UDim2.new(1, -52, 0.5, -11),
+                    BackgroundColor3 = state and Theme.RedBright or Theme.TrackOff,
                     Text = "",
                     AutoButtonColor = false,
-                    ZIndex = 3,
+                    ZIndex = 4,
                 }, row)
                 corner(track, 11)
-                local tStroke = stroke(track, state and Theme.RedBright or Color3.fromRGB(70, 70, 82), 1, 0.2)
+                local tStroke = stroke(track, state and Theme.RedBright or Color3.fromRGB(220, 220, 225), 1.2, state and 0.1 or 0.15)
 
                 local knob = create("Frame", {
-                    Size = UDim2.fromOffset(16, 16),
-                    Position = UDim2.new(0, state and 25 or 3, 0.5, -8),
+                    Size = UDim2.fromOffset(18, 18),
+                    Position = UDim2.new(0, state and 26 or 2, 0.5, -9),
                     BackgroundColor3 = Theme.Text,
-                    ZIndex = 4,
+                    ZIndex = 5,
                 }, track)
-                corner(knob, 8)
+                corner(knob, 9)
 
                 local api = {}
                 function api:Set(val, silent)
                     state = val == true
-                    tween(track, 0.14, { BackgroundColor3 = state and Theme.Red or Theme.TrackOff })
-                    tween(knob, 0.14, { Position = UDim2.new(0, state and 25 or 3, 0.5, -8) })
-                    tStroke.Color = state and Theme.RedBright or Color3.fromRGB(70, 70, 82)
+                    tween(track, 0.12, { BackgroundColor3 = state and Theme.RedBright or Theme.TrackOff })
+                    tween(knob, 0.12, { Position = UDim2.new(0, state and 26 or 2, 0.5, -9) })
+                    tStroke.Color = state and Theme.RedBright or Color3.fromRGB(220, 220, 225)
                     if not silent and tOpts.Callback then
                         task.spawn(tOpts.Callback, state)
                     end
@@ -490,42 +531,43 @@ function BoneUI:CreateWindow(opts)
                 local val = math.clamp(slOpts.Default or minV, minV, maxV)
 
                 local wrap = create("Frame", {
-                    Size = UDim2.new(1, 0, 0, 38),
+                    Size = UDim2.new(1, 0, 0, 44),
                     BackgroundTransparency = 1,
                     ZIndex = 3,
                 }, card)
 
                 create("TextLabel", {
-                    Size = UDim2.new(1, -60, 0, 18),
+                    Size = UDim2.new(1, -68, 0, 20),
+                    Position = UDim2.fromOffset(4, 0),
                     BackgroundTransparency = 1,
                     Text = slOpts.Title or "Slider",
                     TextColor3 = Theme.Text,
                     TextXAlignment = Enum.TextXAlignment.Left,
                     Font = Enum.Font.Gotham,
                     TextSize = 13,
-                    ZIndex = 3,
+                    ZIndex = 4,
                 }, wrap)
 
                 local valBox = create("TextLabel", {
-                    Size = UDim2.fromOffset(48, 20),
-                    Position = UDim2.new(1, -48, 0, 0),
+                    Size = UDim2.fromOffset(56, 22),
+                    Position = UDim2.new(1, -56, 0, 0),
                     BackgroundColor3 = Theme.Row,
                     Text = tostring(val),
                     TextColor3 = Theme.Text,
                     Font = Enum.Font.GothamBold,
-                    TextSize = 12,
-                    ZIndex = 3,
+                    TextSize = 13,
+                    ZIndex = 4,
                 }, wrap)
                 corner(valBox, 5)
-                stroke(valBox, Color3.fromRGB(60, 60, 70), 1, 0.3)
+                stroke(valBox, Color3.fromRGB(70, 70, 82), 1, 0.25)
 
                 local bar = create("TextButton", {
-                    Size = UDim2.new(1, 0, 0, 5),
-                    Position = UDim2.fromOffset(0, 27),
-                    BackgroundColor3 = Theme.TrackOff,
+                    Size = UDim2.new(1, -8, 0, 6),
+                    Position = UDim2.fromOffset(4, 30),
+                    BackgroundColor3 = Color3.fromRGB(48, 48, 56),
                     Text = "",
                     AutoButtonColor = false,
-                    ZIndex = 3,
+                    ZIndex = 4,
                 }, wrap)
                 corner(bar, 3)
 
@@ -533,18 +575,18 @@ function BoneUI:CreateWindow(opts)
                 local fill = create("Frame", {
                     Size = UDim2.fromScale(pct, 1),
                     BackgroundColor3 = Theme.RedBright,
-                    ZIndex = 4,
+                    ZIndex = 5,
                 }, bar)
                 corner(fill, 3)
 
                 local thumb = create("Frame", {
-                    Size = UDim2.fromOffset(12, 12),
+                    Size = UDim2.fromOffset(14, 14),
                     AnchorPoint = Vector2.new(0.5, 0.5),
                     Position = UDim2.new(pct, 0, 0.5, 0),
                     BackgroundColor3 = Theme.RedBright,
-                    ZIndex = 5,
+                    ZIndex = 6,
                 }, bar)
-                corner(thumb, 6)
+                corner(thumb, 7)
 
                 local api = {}
                 local function apply(v, silent)
@@ -589,35 +631,43 @@ function BoneUI:CreateWindow(opts)
                 bOpts = bOpts or {}
                 local solid = bOpts.Style == "Solid"
                 local row = create("Frame", {
-                    Size = UDim2.new(1, 0, 0, 26),
-                    BackgroundTransparency = 1,
+                    Size = UDim2.new(1, 0, 0, 30),
+                    BackgroundColor3 = Theme.Row,
+                    BackgroundTransparency = 0.45,
                     ZIndex = 3,
                 }, card)
+                corner(row, 6)
+
                 create("TextLabel", {
-                    Size = UDim2.new(1, -96, 1, 0),
+                    Size = UDim2.new(1, -104, 1, 0),
+                    Position = UDim2.fromOffset(8, 0),
                     BackgroundTransparency = 1,
                     Text = bOpts.Title or "Button",
                     TextColor3 = Theme.Text,
                     TextXAlignment = Enum.TextXAlignment.Left,
                     Font = Enum.Font.Gotham,
                     TextSize = 13,
-                    ZIndex = 3,
+                    ZIndex = 4,
                 }, row)
 
-                local btnW = solid and 88 or 56
+                local btnW = solid and 92 or 58
                 local btn = create("TextButton", {
                     Size = UDim2.fromOffset(btnW, 22),
-                    Position = UDim2.new(1, -btnW, 0.5, -11),
-                    BackgroundColor3 = solid and Theme.Red or Theme.Row,
+                    Position = UDim2.new(1, -btnW - 6, 0.5, -11),
+                    BackgroundColor3 = solid and Theme.RedBright or Theme.Bg,
                     Text = bOpts.ActionText or bOpts.Title or "Run",
                     TextColor3 = Theme.Text,
                     Font = Enum.Font.GothamBold,
                     TextSize = 12,
                     AutoButtonColor = false,
-                    ZIndex = 3,
+                    ZIndex = 4,
                 }, row)
-                corner(btn, 8)
-                stroke(btn, Theme.RedBright, 1, solid and 0.1 or 0.2)
+                corner(btn, 10)
+                if solid then
+                    create("UIGradient", { Color = ColorSequence.new(Theme.RedBright, Theme.RedDark) }, btn)
+                end
+                stroke(btn, Theme.RedBright, 1.3, solid and 0.25 or 0.05)
+
                 btn.MouseButton1Click:Connect(function()
                     if bOpts.Callback then task.spawn(bOpts.Callback) end
                 end)
@@ -639,14 +689,14 @@ function BoneUI:CreateWindow(opts)
                 create("UIListLayout", { Padding = UDim.new(0, 4) }, wrap)
 
                 local headBtn = create("TextButton", {
-                    Size = UDim2.new(1, 0, 0, 26),
+                    Size = UDim2.new(1, 0, 0, 28),
                     BackgroundColor3 = Theme.Row,
                     Text = "",
                     AutoButtonColor = false,
                     ZIndex = 3,
                 }, wrap)
                 corner(headBtn, 6)
-                stroke(headBtn, Theme.Border, 1, 0.35)
+                stroke(headBtn, Theme.BorderDim, 1, 0.25)
 
                 local label = create("TextLabel", {
                     Size = UDim2.new(1, -24, 1, 0),
@@ -668,7 +718,7 @@ function BoneUI:CreateWindow(opts)
                     ZIndex = 4,
                 }, wrap)
                 corner(listFrame, 6)
-                stroke(listFrame, Theme.Border, 1, 0.35)
+                stroke(listFrame, Theme.BorderDim, 1, 0.25)
                 create("UIListLayout", { Padding = UDim.new(0, 2) }, listFrame)
                 create("UIPadding", { PaddingTop = UDim.new(0, 4), PaddingBottom = UDim.new(0, 4) }, listFrame)
 
