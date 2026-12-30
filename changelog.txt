@@ -1,0 +1,7 @@
+[v1 - 30/12]
++ novo update logs (isso aqui)
++ 20 novos chars adicionados
++ recarregar instantaneamente
++ bypass anti cheat atualizado 
++ auto desmanchar
+* melhorado farms (auto gari, contrabando, food)
