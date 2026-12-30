@@ -344,7 +344,7 @@ function BoneUI:CreateWindow(opts)
             Enabled = false,
         }, tabBtn)
 
-        makeIcon(baseUrl, tabBtn, icon, 18, UDim.fromOffset(12, 8), Theme.Text, 3)
+        makeIcon(baseUrl, tabBtn, icon, 18, UDim2.fromOffset(12, 8), Theme.Text, 3)
 
         create("TextLabel", {
             Size = UDim2.new(1, -42, 1, 0),
